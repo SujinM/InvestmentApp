@@ -215,9 +215,10 @@
                         </StackPanel>
                         <StackPanel Grid.Column="2">
                             <TextBlock Text="Broker / Platform" Style="{StaticResource FieldLabelStyle}"/>
-                            <TextBox Text="{Binding FormBrokerPlatform, UpdateSourceTrigger=PropertyChanged}"
-                                     Style="{StaticResource ModernTextBoxStyle}"
-                                     ToolTip="e.g., Interactive Brokers, Trade Republic, Zerodha"/>
+                            <ComboBox ItemsSource="{Binding AvailableBrokers}"
+                                      SelectedItem="{Binding FormBrokerPlatform}"
+                                      Style="{StaticResource ModernComboBoxStyle}"
+                                      ToolTip="Select Broker: Trade Republic, eToro, Upstox, etc."/>
                         </StackPanel>
                     </Grid>
 

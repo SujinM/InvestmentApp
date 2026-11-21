@@ -17,12 +17,10 @@
             <StackPanel>
 
                 <!-- Emblem & Header -->
-                <Border Width="52" Height="52" CornerRadius="13"
-                        Background="{DynamicResource AccentPrimaryBrush}"
-                        HorizontalAlignment="Center" Margin="0,0,0,16">
-                    <TextBlock Text="◈" Foreground="#FFFFFF" FontSize="26"
-                               FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                <Image Source="/InvestmentApp;component/Assets/AppIcon.png"
+                       Width="60" Height="60"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       HorizontalAlignment="Center" Margin="0,0,0,14"/>
 
                 <TextBlock Text="INVESTPRO TERMINAL"
                            Foreground="{DynamicResource TextPrimaryBrush}"

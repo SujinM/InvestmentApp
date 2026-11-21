@@ -57,7 +57,7 @@ namespace InvestmentApp.ViewModels
         private decimal _formDividendReceived;
         private decimal? _formTargetProfitPercentage = 25m;
         private decimal? _formStopLossPercentage = -10m;
-        private string _formBrokerPlatform = "Interactive Brokers";
+        private string _formBrokerPlatform = "Trade Republic";
         private DateTime _formInvestmentDate = DateTime.Today;
         private string _formStatus = "Active";
         private string _formNotes = string.Empty;
@@ -145,6 +145,18 @@ namespace InvestmentApp.ViewModels
             "Long-Term Core",
             "Watchlist",
             "Closed / Realized"
+        };
+
+        public List<string> AvailableBrokers { get; } = new()
+        {
+            "Trade Republic",
+            "eToro",
+            "Upstox",
+            "Interactive Brokers",
+            "Zerodha Kite",
+            "DEGIRO",
+            "Scalable Capital",
+            "Direct / Bank Custody"
         };
 
         public List<string> PerformanceFilterOptions { get; } = new()
@@ -842,7 +854,7 @@ namespace InvestmentApp.ViewModels
             FormDividendReceived = 0.00m;
             FormTargetProfitPercentage = 25.00m;
             FormStopLossPercentage = -10.00m;
-            FormBrokerPlatform = "Interactive Brokers";
+            FormBrokerPlatform = "Trade Republic";
             FormInvestmentDate = DateTime.Today;
             FormStatus = "Active";
             FormNotes = string.Empty;

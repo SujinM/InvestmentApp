@@ -7,6 +7,7 @@
         xmlns:views="clr-namespace:InvestmentApp.Views"
         mc:Ignorable="d"
         Title="InvestPro Terminal — Multi-Currency Investment Portfolio &amp; Analytics Suite"
+        Icon="Assets/AppIcon.ico"
         Height="860" Width="1440"
         MinHeight="700" MinWidth="1120"
         WindowStartupLocation="CenterScreen"
@@ -54,12 +55,9 @@
 
                     <!-- Left: Brand Emblem & Window Title -->
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
-                        <Border Width="22" Height="22" CornerRadius="5"
-                                Background="{DynamicResource AccentPrimaryBrush}"
-                                Margin="0,0,9,0">
-                            <TextBlock Text="◈" Foreground="#FFFFFF" FontSize="12"
-                                       FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
+                        <Image Source="Assets/AppIcon.png" Width="22" Height="22"
+                               RenderOptions.BitmapScalingMode="HighQuality"
+                               Margin="0,0,9,0"/>
                         <TextBlock Text="InvestPro Terminal"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    FontWeight="Bold" FontSize="12.5" VerticalAlignment="Center"/>
@@ -144,12 +142,9 @@
                         <!-- Brand Logo / Title -->
                         <StackPanel Grid.Row="0" Margin="4,0,4,24">
                             <StackPanel Orientation="Horizontal">
-                                <Border Width="34" Height="34" CornerRadius="8"
-                                        Background="{DynamicResource AccentPrimaryBrush}"
-                                        Margin="0,0,10,0">
-                                    <TextBlock Text="◈" Foreground="White" FontSize="18"
-                                               FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
+                                <Image Source="Assets/AppIcon.png" Width="36" Height="36"
+                                       RenderOptions.BitmapScalingMode="HighQuality"
+                                       Margin="0,0,10,0"/>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="INVESTPRO" Foreground="#F8FAFC"
                                                FontSize="16" FontWeight="Bold"/>

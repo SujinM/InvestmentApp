@@ -307,7 +307,7 @@ namespace InvestmentApp.Services
                     DividendReceived = 18.00m,
                     TargetProfitPercentage = 50m,
                     StopLossPercentage = -15m,
-                    BrokerPlatform = "Interactive Brokers",
+                    BrokerPlatform = "eToro",
                     InvestmentDate = DateTime.Today.AddMonths(-10),
                     Status = "Active",
                     Notes = "AI data center accelerator leader."
@@ -325,7 +325,7 @@ namespace InvestmentApp.Services
                     DividendReceived = 38.00m,
                     TargetProfitPercentage = 25m,
                     StopLossPercentage = -10m,
-                    BrokerPlatform = "Interactive Brokers",
+                    BrokerPlatform = "eToro",
                     InvestmentDate = DateTime.Today.AddMonths(-3),
                     Status = "Active",
                     Notes = "Consumer hardware ecosystem; temporary dip."
@@ -343,7 +343,7 @@ namespace InvestmentApp.Services
                     DividendReceived = 1800.00m,
                     TargetProfitPercentage = 30m,
                     StopLossPercentage = -8m,
-                    BrokerPlatform = "Zerodha Kite",
+                    BrokerPlatform = "Upstox",
                     InvestmentDate = DateTime.Today.AddMonths(-9),
                     Status = "Active",
                     Notes = "Diversified Indian conglomerate (Jio + Retail + New Energy)."
@@ -361,7 +361,7 @@ namespace InvestmentApp.Services
                     DividendReceived = 3200.00m,
                     TargetProfitPercentage = 20m,
                     StopLossPercentage = -10m,
-                    BrokerPlatform = "Zerodha Kite",
+                    BrokerPlatform = "Upstox",
                     InvestmentDate = DateTime.Today.AddMonths(-4),
                     Status = "Active",
                     Notes = "IT services dividend compounder; accumulating on pullback."
