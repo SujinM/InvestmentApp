@@ -1,0 +1,152 @@
+<UserControl x:Class="InvestmentApp.Views.OnlineDataView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="820" d:DesignWidth="1180">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,6,18">
+
+            <!-- Top Row: Live Foreign Exchange (EUR / USD / INR) & Online Market Quote Sync -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1.15*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Multi-Currency Exchange Rate Engine -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="MULTI-CURRENCY FX ENGINE (EUR € · USD $ · INR ₹)"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontWeight="Bold" FontSize="13.5"/>
+                        <TextBlock Text="Live ECB REST synchronization or custom manual conversion rates"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" Margin="0,2,0,14"/>
+
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Text="Base Reporting Currency (for Consolidated Totals &amp; Charts)"
+                                       Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox ItemsSource="{Binding AvailableCurrencies}"
+                                      SelectedItem="{Binding BaseCurrency}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="1*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="1 EUR (€) in US Dollars ($)" Style="{StaticResource FieldLabelStyle}"/>
+                                <TextBox Text="{Binding UsdPerEur, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ModernTextBoxStyle}" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="1 EUR (€) in Indian Rupees (₹)" Style="{StaticResource FieldLabelStyle}"/>
+                                <TextBox Text="{Binding InrPerEur, UpdateSourceTrigger=PropertyChanged}"
+                                         Style="{StaticResource ModernTextBoxStyle}" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderBrushPrimary}"
+                                BorderThickness="1" CornerRadius="6" Padding="12,8" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="ACTIVE RATE SOURCE:"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontSize="10.5" FontWeight="Bold"/>
+                                <TextBlock Text="{Binding FxRateSource}"
+                                           Foreground="{DynamicResource AccentPrimaryBrush}"
+                                           FontWeight="SemiBold" FontSize="12.5" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="🌐 Fetch Live EUR / USD / INR Rates (ECB API)"
+                                Style="{StaticResource PrimaryButtonStyle}"
+                                Command="{Binding RefreshOnlineFxCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Online Market Data Feed & Extensible Service Adapter -->
+                <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="ONLINE MARKET QUOTE FEED &amp; MVVM ADAPTER"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontWeight="Bold" FontSize="13.5"/>
+                        <TextBlock Text="Synchronize live asset prices and recalculate portfolio P&amp;L across all holdings"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" Margin="0,2,0,14"/>
+
+                        <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                BorderBrush="{DynamicResource BorderBrushPrimary}"
+                                BorderThickness="1" CornerRadius="7" Padding="14,12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="EXTENSIBLE SERVICE ARCHITECTURE (IMarketDataService)"
+                                           Foreground="{DynamicResource AccentPrimaryBrush}"
+                                           FontWeight="Bold" FontSize="12"/>
+                                <TextBlock Text="• Implements clean dependency-injected IMarketDataService in Services/MarketDataService.cs."
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           FontSize="12" Margin="0,6,0,3" TextWrapping="Wrap"/>
+                                <TextBlock Text="• Ready to connect to Yahoo Finance, AlphaVantage, Finnhub, or TwelveData REST endpoints."
+                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                           FontSize="12" Margin="0,0,0,3" TextWrapping="Wrap"/>
+                                <TextBlock Text="• Click below to trigger an immediate market price refresh tick across your active portfolio holdings."
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontSize="12" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Button Content="⚡ Refresh / Simulate Live Market Quotes Now"
+                                    Style="{StaticResource PrimaryButtonStyle}"
+                                    Command="{Binding SimulateMarketQuotesCommand}"
+                                    Margin="0,0,10,0"/>
+                            <Button Content="⬇ Backup Database to CSV"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding ExportCsvCommand}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="LOCAL SQLITE DATABASE LOCATION:"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="10.5" FontWeight="Bold" Margin="0,4,0,3"/>
+                        <TextBox Text="{Binding DatabaseFilePath, Mode=OneWay}"
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 IsReadOnly="True" FontSize="11.5"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Bottom Row: Live Quote Feed Activity Table -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="LATEST SYNCHRONIZED MARKET QUOTES"
+                               Foreground="{DynamicResource TextPrimaryBrush}"
+                               FontWeight="Bold" FontSize="13.5"/>
+                    <TextBlock Text="Click 'Refresh / Simulate Live Market Quotes Now' above to fetch updated unit prices and update P&amp;L"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="12" Margin="0,2,0,12"/>
+
+                    <DataGrid ItemsSource="{Binding RecentMarketQuotes}"
+                              Style="{StaticResource ModernDataGridStyle}"
+                              MinHeight="200" MaxHeight="340">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="TIMESTAMP" Binding="{Binding Timestamp, StringFormat='HH:mm:ss'}" Width="110"/>
+                            <DataGridTextColumn Header="CODE / TICKER" Binding="{Binding TickerCode}" Width="120" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="COMPANY NAME" Binding="{Binding CompanyName}" Width="1.5*"/>
+                            <DataGridTextColumn Header="CURRENCY" Binding="{Binding Currency}" Width="100" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="LATEST UNIT PRICE" Binding="{Binding LatestPrice, StringFormat=N2}" Width="140" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="TICK CHANGE %" Binding="{Binding DailyChangePercent, StringFormat='{}{0:+0.00;-0.00;0.00}%'}" Width="130" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="FEED SOURCE" Binding="{Binding Source}" Width="180"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

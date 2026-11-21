@@ -1,0 +1,38 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Core Backgrounds -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="SurfaceCardBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="RowAlternateBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#EFF6FF"/>
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="#DBEAFE"/>
+
+    <!-- Borders & Dividers -->
+    <SolidColorBrush x:Key="BorderBrushPrimary" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="BorderBrushSubtle" Color="#E2E8F0"/>
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#475569"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#64748B"/>
+
+    <!-- Brand & Accents -->
+    <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#2563EB"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#DBEAFE"/>
+
+    <!-- Financial Semantic Colors -->
+    <SolidColorBrush x:Key="ProfitBrush" Color="#059669"/>
+    <SolidColorBrush x:Key="ProfitSoftBackgroundBrush" Color="#D1FAE5"/>
+    <SolidColorBrush x:Key="LossBrush" Color="#E11D48"/>
+    <SolidColorBrush x:Key="LossSoftBackgroundBrush" Color="#FFE4E6"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#D97706"/>
+    <SolidColorBrush x:Key="EuroBadgeBrush" Color="#0284C7"/>
+    <SolidColorBrush x:Key="UsdBadgeBrush" Color="#059669"/>
+    <SolidColorBrush x:Key="InrBadgeBrush" Color="#D97706"/>
+
+</ResourceDictionary>

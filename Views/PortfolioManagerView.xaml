@@ -1,0 +1,426 @@
+<UserControl x:Class="InvestmentApp.Views.PortfolioManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="820" d:DesignWidth="1180">
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="410"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- LEFT: Investment Data Entry & Edit Form -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="16">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,4,0">
+
+                    <!-- Header & Clear Button -->
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{Binding FormModeTitle}"
+                                       Foreground="{DynamicResource AccentPrimaryBrush}"
+                                       FontWeight="Bold" FontSize="13.5"/>
+                            <TextBlock Text="Enter investment details; P&amp;L % and Current Value auto-sync"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       FontSize="11.5" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="↺ Reset / New"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Padding="10,5" FontSize="11.5"
+                                Command="{Binding NewClearFormCommand}"/>
+                    </Grid>
+
+                    <!-- Company Name & Code -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.65*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Company / Asset Name *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormCompanyName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     ToolTip="e.g., Apple Inc., SAP SE, Reliance Industries"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Code / Ticker *" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormTickerCode, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     ToolTip="e.g., AAPL, SAP.DE, RELIANCE.NS"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Currency (EUR / USD / INR) & Investment Date -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.35*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Currency (€ / $ / ₹) *" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox ItemsSource="{Binding AvailableCurrencies}"
+                                      SelectedItem="{Binding FormCurrency}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Investment / Entry Date *" Style="{StaticResource FieldLabelStyle}"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="6"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePicker Grid.Column="0"
+                                            SelectedDate="{Binding FormInvestmentDate}"
+                                            VerticalContentAlignment="Center"
+                                            Padding="6,4" FontSize="12.5"/>
+                                <Button Grid.Column="2" Content="Today"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Padding="8,5" FontSize="11.5"
+                                        Command="{Binding SetTodayDateCommand}"/>
+                            </Grid>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- How Much Invested & Current Market Value -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding FormCurrencySymbol, StringFormat='Invested Amount ({0}) *'}"
+                                       Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormInvestedAmount, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{Binding FormCurrencySymbol, StringFormat='Current Value ({0})'}"
+                                       Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormCurrentValue, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Profit / Loss Percentage (%) & Units / Quantity -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Profit / Loss % (+ or -)" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormProfitLossPercentage, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     FontWeight="Bold"
+                                     ToolTip="Enter positive % for profit (e.g. 15.5) or negative % for loss (e.g. -6.2)"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Units / Shares Quantity" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormUnits, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Live Calculated P&L Preview Banner -->
+                    <Border Background="{Binding FormIsProfit, Converter={StaticResource ProfitBoolToBackgroundConverter}}"
+                            BorderBrush="{Binding FormIsProfit, Converter={StaticResource ProfitBoolToBrushConverter}}"
+                            BorderThickness="1" CornerRadius="7" Padding="12,9" Margin="0,0,0,12">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="NET P&amp;L:"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                           FontWeight="Bold" FontSize="11.5" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding FormFormattedProfitLoss}"
+                                           Foreground="{Binding FormIsProfit, Converter={StaticResource ProfitBoolToBrushConverter}}"
+                                           FontWeight="Bold" FontSize="14"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                            <Grid Grid.Row="1" Margin="0,4,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding FormBuyPricePerUnitFormatted, StringFormat='Buy/Unit: {0}'}"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"/>
+                                <TextBlock Grid.Column="1"
+                                           Text="{Binding FormCurrentPricePerUnitFormatted, StringFormat='Now/Unit: {0}'}"
+                                           Foreground="{DynamicResource TextSecondaryBrush}" FontSize="11"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <!-- Extra Details Header -->
+                    <TextBlock Text="EXTRA CLASSIFICATION &amp; RISK DETAILS"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               FontSize="11" FontWeight="Bold" Margin="0,2,0,8"/>
+
+                    <!-- Category & Sector -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Asset Category" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox ItemsSource="{Binding AvailableCategories}"
+                                      SelectedItem="{Binding FormCategory}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Industry Sector" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox ItemsSource="{Binding AvailableSectors}"
+                                      SelectedItem="{Binding FormSector}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Dividends Received & Broker / Platform -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="{Binding FormCurrencySymbol, StringFormat='Dividends ({0})'}"
+                                       Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormDividendReceived, UpdateSourceTrigger=PropertyChanged, StringFormat=N2}"
+                                     Style="{StaticResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Broker / Platform" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormBrokerPlatform, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"
+                                     ToolTip="e.g., Interactive Brokers, Trade Republic, Zerodha"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Target Profit %, Stop-Loss %, Status -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="8"/>
+                            <ColumnDefinition Width="1.15*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Target Goal %" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormTargetProfitPercentage, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Stop-Loss %" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox Text="{Binding FormStopLossPercentage, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource ModernTextBoxStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Status" Style="{StaticResource FieldLabelStyle}"/>
+                            <ComboBox ItemsSource="{Binding AvailableStatuses}"
+                                      SelectedItem="{Binding FormStatus}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Notes / Extra Details -->
+                    <StackPanel Margin="0,0,0,14">
+                        <TextBlock Text="Notes / Investment Thesis &amp; Extra Details" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox Text="{Binding FormNotes, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModernTextBoxStyle}"
+                                 Height="56" TextWrapping="Wrap" AcceptsReturn="True"
+                                 VerticalContentAlignment="Top"/>
+                    </StackPanel>
+
+                    <!-- Save Button -->
+                    <Button Content="{Binding SaveButtonLabel}"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding SaveInvestmentCommand}"
+                            Padding="16,11" FontSize="13.5"/>
+
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- RIGHT: Master Database Table with Search, Currency Filter & Quick Actions -->
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="16">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Bar -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="INVESTMENT DATABASE LEDGER"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontWeight="Bold" FontSize="14"/>
+                        <TextBlock Text="{Binding FilteredInvestments.Count, StringFormat='Showing {0} stored records in local SQLite database'}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button Content="✎ Edit Selected"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding EditInvestmentCommand}"
+                                Margin="0,0,8,0"/>
+                        <Button Content="⧉ Duplicate"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding DuplicateInvestmentCommand}"
+                                Margin="0,0,8,0"/>
+                        <Button Content="🗑 Delete"
+                                Style="{StaticResource DangerButtonStyle}"
+                                Command="{Binding DeleteInvestmentCommand}"
+                                Margin="0,0,8,0"/>
+                        <Button Content="⬇ Export CSV"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{Binding ExportCsvCommand}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Filter Bar -->
+                <Grid Grid.Row="1" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.6*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="1.1*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="1.1*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Search Company, Code, Sector, Broker or Notes" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource ModernTextBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Currency Filter" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding CurrencyFilterOptions}"
+                                  SelectedItem="{Binding SelectedCurrencyFilter}"
+                                  Style="{StaticResource ModernComboBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Asset Category" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding CategoryFilterOptions}"
+                                  SelectedItem="{Binding SelectedCategoryFilter}"
+                                  Style="{StaticResource ModernComboBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="Profit / Loss Filter" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding PerformanceFilterOptions}"
+                                  SelectedItem="{Binding SelectedPerformanceFilter}"
+                                  Style="{StaticResource ModernComboBoxStyle}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Full Database Table -->
+                <DataGrid Grid.Row="2"
+                          ItemsSource="{Binding FilteredInvestments}"
+                          SelectedItem="{Binding SelectedInvestment}"
+                          Style="{StaticResource ModernDataGridStyle}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="DATE" Binding="{Binding InvestmentDate, StringFormat='yyyy-MM-dd'}" Width="95"/>
+                        <DataGridTextColumn Header="CODE" Binding="{Binding TickerCode}" Width="90" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="COMPANY NAME" Binding="{Binding CompanyName}" Width="155" FontWeight="SemiBold"/>
+                        <DataGridTemplateColumn Header="CURR" Width="70">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                            BorderBrush="{Binding Currency, Converter={StaticResource CurrencyToBrushConverter}}"
+                                            BorderThickness="1" CornerRadius="4" Padding="6,2" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding Currency}"
+                                                   Foreground="{Binding Currency, Converter={StaticResource CurrencyToBrushConverter}}"
+                                                   FontWeight="Bold" FontSize="11"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="INVESTED" Binding="{Binding FormattedInvested}" Width="115" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="CURRENT VALUE" Binding="{Binding FormattedCurrentValue}" Width="120" FontWeight="Bold"/>
+                        <DataGridTemplateColumn Header="PROFIT / LOSS" Width="120">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding FormattedProfitLossAmount}"
+                                               Foreground="{Binding IsProfit, Converter={StaticResource ProfitBoolToBrushConverter}}"
+                                               FontWeight="Bold"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="P&amp;L %" Width="95">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border Background="{Binding IsProfit, Converter={StaticResource ProfitBoolToBackgroundConverter}}"
+                                            CornerRadius="4" Padding="7,2" HorizontalAlignment="Left">
+                                        <TextBlock Text="{Binding FormattedProfitLossPercentage}"
+                                                   Foreground="{Binding IsProfit, Converter={StaticResource ProfitBoolToBrushConverter}}"
+                                                   FontWeight="Bold" FontSize="11.5"/>
+                                    </Border>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="UNITS" Binding="{Binding Units, StringFormat=N2}" Width="75"/>
+                        <DataGridTextColumn Header="DIVIDENDS" Binding="{Binding FormattedDividend}" Width="95"/>
+                        <DataGridTextColumn Header="SECTOR" Binding="{Binding Sector}" Width="115"/>
+                        <DataGridTextColumn Header="BROKER" Binding="{Binding BrokerPlatform}" Width="120"/>
+                        <DataGridTextColumn Header="NOTES" Binding="{Binding Notes}" Width="180"/>
+                        <DataGridTemplateColumn Header="ACTIONS" Width="135">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="Edit"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Padding="8,3" FontSize="11" Margin="0,0,5,0"
+                                                Command="{Binding DataContext.EditInvestmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                        <Button Content="Del"
+                                                Style="{StaticResource DangerButtonStyle}"
+                                                Padding="8,3" FontSize="11"
+                                                Command="{Binding DataContext.DeleteInvestmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

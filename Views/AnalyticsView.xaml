@@ -1,0 +1,252 @@
+<UserControl x:Class="InvestmentApp.Views.AnalyticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:controls="clr-namespace:InvestmentApp.Controls"
+             mc:Ignorable="d"
+             d:DesignHeight="820" d:DesignWidth="1180">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="0,0,6,18">
+
+            <!-- Top Row: Individual Holding Profit / Loss (%) Ranking Graph + Currency Exposure Donut -->
+            <Grid Margin="0,0,0,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.45*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left: Profit / Loss % Visual Bar Graph by Company -->
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="COMPANY PROFIT / LOSS (%) PERFORMANCE GRAPH"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontWeight="Bold" FontSize="13.5"/>
+                        <TextBlock Text="Relative return percentage &amp; net P&amp;L across all active positions"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" Margin="0,2,0,14"/>
+
+                        <ItemsControl ItemsSource="{Binding HoldingPerformanceChart}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                                            BorderBrush="{DynamicResource BorderBrushSubtle}"
+                                            BorderThickness="1" CornerRadius="7" Padding="12,9" Margin="0,0,0,8">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="185"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="110"/>
+                                                <ColumnDefinition Width="85"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Label}"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           FontWeight="Bold" FontSize="12.5"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding SubLabel}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           FontSize="11"/>
+                                            </StackPanel>
+
+                                            <!-- Proportional Visual Bar -->
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0">
+                                                <Border Width="{Binding NormalizedBarWidth}"
+                                                        Height="12" CornerRadius="6"
+                                                        Background="{Binding AccentHex, Converter={StaticResource HexToBrushConverter}}"
+                                                        HorizontalAlignment="Left"/>
+                                            </StackPanel>
+
+                                            <!-- Net P&L Amount -->
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{Binding FormattedValue}"
+                                                       Foreground="{Binding IsPositive, Converter={StaticResource ProfitBoolToBrushConverter}}"
+                                                       FontWeight="SemiBold" FontSize="12.5"
+                                                       VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,10,0"/>
+
+                                            <!-- Return % Pill -->
+                                            <Border Grid.Column="3"
+                                                    Background="{Binding IsPositive, Converter={StaticResource ProfitBoolToBackgroundConverter}}"
+                                                    CornerRadius="5" Padding="8,3"
+                                                    HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding FormattedPercentage}"
+                                                           Foreground="{Binding IsPositive, Converter={StaticResource ProfitBoolToBrushConverter}}"
+                                                           FontWeight="Bold" FontSize="12"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Right: Currency Exposure Donut & Asset Class Distribution -->
+                <StackPanel Grid.Column="1">
+
+                    <!-- Currency Allocation Donut Card -->
+                    <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="CURRENCY EXPOSURE (EUR € · USD $ · INR ₹)"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       FontWeight="Bold" FontSize="13.5"/>
+                            <TextBlock Text="Share of total portfolio value normalized to Base Currency"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       FontSize="11.5" Margin="0,2,0,12"/>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <controls:DonutChartControl Grid.Column="0"
+                                                            ItemsSource="{Binding CurrencyAllocationChart}"
+                                                            CenterTitle="BASE"
+                                                            CenterValue="{Binding BaseCurrency}"
+                                                            Width="140" Height="140"/>
+
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding CurrencyAllocationChart}" VerticalAlignment="Center" Margin="10,0,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,10">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Ellipse Width="10" Height="10"
+                                                             Fill="{Binding AccentHex, Converter={StaticResource HexToBrushConverter}}"
+                                                             VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding Label}"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               FontWeight="Bold" FontSize="12.5"/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding FormattedPercentage}"
+                                                               Foreground="{DynamicResource TextPrimaryBrush}"
+                                                               FontWeight="Bold" FontSize="12.5"/>
+                                                </Grid>
+                                                <TextBlock Text="{Binding FormattedValue, StringFormat='Base Equivalent: {0}'}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           FontSize="11.5" Margin="17,2,0,0"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Asset Category Distribution Card -->
+                    <Border Style="{StaticResource CardBorderStyle}">
+                        <StackPanel>
+                            <TextBlock Text="ASSET CATEGORY WEIGHTS"
+                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                       FontWeight="Bold" FontSize="13.5"/>
+                            <TextBlock Text="Portfolio breakdown by instrument type"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       FontSize="11.5" Margin="0,2,0,12"/>
+
+                            <ItemsControl ItemsSource="{Binding CategoryAllocationChart}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,10">
+                                            <Grid Margin="0,0,0,4">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="55"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Label}"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           FontWeight="SemiBold" FontSize="12.5"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding FormattedValue}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           FontSize="12" Margin="0,0,10,0"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding FormattedPercentage}"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           FontWeight="Bold" FontSize="12" HorizontalAlignment="Right"/>
+                                            </Grid>
+                                            <Border Background="{DynamicResource InputBackgroundBrush}"
+                                                    Height="8" CornerRadius="4">
+                                                <Border Width="{Binding NormalizedBarWidth}"
+                                                        Background="{Binding AccentHex, Converter={StaticResource HexToBrushConverter}}"
+                                                        Height="8" CornerRadius="4" HorizontalAlignment="Left"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <!-- Bottom Row: Chronological Capital Growth Curve & Sector Bar Graph -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.35*"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,12,0">
+                    <StackPanel>
+                        <TextBlock Text="CHRONOLOGICAL PORTFOLIO VALUE TRAJECTORY"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontWeight="Bold" FontSize="13.5"/>
+                        <TextBlock Text="Cumulative Current Value (Solid Blue) vs. Cumulative Invested Principal (Dashed Slate)"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" Margin="0,2,0,12"/>
+                        <controls:TrendLineChartControl ItemsSource="{Binding GrowthTimelineChart}"
+                                                        Height="240"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="INDUSTRY SECTOR EXPOSURE"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontWeight="Bold" FontSize="13.5"/>
+                        <TextBlock Text="Concentration analysis across market sectors"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" Margin="0,2,0,14"/>
+
+                        <ItemsControl ItemsSource="{Binding SectorAllocationChart}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="55"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       FontWeight="SemiBold" FontSize="12.5"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding FormattedValue}"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       FontSize="12" Margin="0,0,10,0"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding FormattedPercentage}"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       FontWeight="Bold" FontSize="12" HorizontalAlignment="Right"/>
+                                        </Grid>
+                                        <Border Background="{DynamicResource InputBackgroundBrush}"
+                                                Height="9" CornerRadius="4">
+                                            <Border Width="{Binding NormalizedBarWidth}"
+                                                    Background="{Binding AccentHex, Converter={StaticResource HexToBrushConverter}}"
+                                                    Height="9" CornerRadius="4" HorizontalAlignment="Left"/>
+                                        </Border>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

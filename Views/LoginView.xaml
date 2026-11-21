@@ -1,0 +1,119 @@
+<UserControl x:Class="InvestmentApp.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="780" d:DesignWidth="1280"
+             Loaded="LoginView_Loaded">
+
+    <Grid Background="{DynamicResource AppBackgroundBrush}">
+        <!-- Centered Login Card -->
+        <Border Style="{StaticResource CardBorderStyle}"
+                Width="430"
+                VerticalAlignment="Center"
+                HorizontalAlignment="Center"
+                Padding="34,32">
+            <StackPanel>
+
+                <!-- Emblem & Header -->
+                <Border Width="52" Height="52" CornerRadius="13"
+                        Background="{DynamicResource AccentPrimaryBrush}"
+                        HorizontalAlignment="Center" Margin="0,0,0,16">
+                    <TextBlock Text="◈" Foreground="#FFFFFF" FontSize="26"
+                               FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <TextBlock Text="INVESTPRO TERMINAL"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="20" FontWeight="Bold"
+                           HorizontalAlignment="Center"/>
+
+                <TextBlock Text="Multi-Currency Investment Portfolio &amp; Analytics Database"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           FontSize="12.5"
+                           HorizontalAlignment="Center"
+                           Margin="0,4,0,22"/>
+
+                <!-- Default Credentials Info Pill -->
+                <Border Background="{DynamicResource SurfaceElevatedBrush}"
+                        BorderBrush="{DynamicResource BorderBrushPrimary}"
+                        BorderThickness="1"
+                        CornerRadius="7"
+                        Padding="12,8"
+                        Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="🔑 Default Login:"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12" FontWeight="SemiBold"/>
+                        <TextBlock Grid.Column="1"
+                                   Text="User: 1    |    Password: 1"
+                                   Foreground="{DynamicResource AccentPrimaryBrush}"
+                                   FontSize="12" FontWeight="Bold"
+                                   HorizontalAlignment="Right"/>
+                    </Grid>
+                </Border>
+
+                <!-- Username Input -->
+                <TextBlock Text="Username" Style="{StaticResource FieldLabelStyle}"/>
+                <TextBox x:Name="UsernameBox"
+                         Text="{Binding LoginUsername, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource ModernTextBoxStyle}"
+                         Padding="12,9" FontSize="13.5"
+                         Margin="0,0,0,16"/>
+
+                <!-- Password Input -->
+                <TextBlock Text="Password" Style="{StaticResource FieldLabelStyle}"/>
+                <PasswordBox x:Name="UserPasswordBox"
+                             Style="{StaticResource ModernPasswordBoxStyle}"
+                             Padding="12,9" FontSize="13.5"
+                             PasswordChanged="UserPasswordBox_PasswordChanged"
+                             Margin="0,0,0,16"/>
+
+                <!-- Validation Error Banner -->
+                <Border Background="{DynamicResource LossSoftBackgroundBrush}"
+                        BorderBrush="{DynamicResource LossBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Padding="12,8"
+                        Margin="0,0,0,16"
+                        Visibility="{Binding LoginErrorMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                    <TextBlock Text="{Binding LoginErrorMessage}"
+                               Foreground="{DynamicResource LossBrush}"
+                               FontSize="12" FontWeight="SemiBold"
+                               TextWrapping="Wrap"/>
+                </Border>
+
+                <!-- Sign In Action Button (IsDefault allows pressing Enter key to login) -->
+                <Button Content="Sign In to Portfolio Terminal →"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        IsDefault="True"
+                        Padding="16,11" FontSize="14"
+                        Command="{Binding LoginCommand}"
+                        CommandParameter="{Binding ElementName=UserPasswordBox}"
+                        Margin="0,2,0,16"/>
+
+                <!-- Footer / Theme Toggle -->
+                <Grid Margin="0,4,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Local Database Encrypted &amp; Ready"
+                               Foreground="{DynamicResource TextMutedBrush}"
+                               FontSize="11.5" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1"
+                            Content="{Binding ThemeButtonText}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Padding="10,5" FontSize="11.5"
+                            Command="{Binding ToggleThemeCommand}"/>
+                </Grid>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
