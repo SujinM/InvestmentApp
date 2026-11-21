@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -6,6 +7,7 @@ using System.Windows;
 using InvestmentApp.Core;
 using InvestmentApp.Models;
 using InvestmentApp.Services;
+using InvestmentApp.Views;
 using Microsoft.Win32;
 
 namespace InvestmentApp.ViewModels
@@ -47,7 +49,7 @@ namespace InvestmentApp.ViewModels
         private string _formCompanyName = string.Empty;
         private string _formTickerCode = string.Empty;
         private string _formCategory = "Stock / Equity";
-        private string _formSector = "Technology";
+        private string _formSector = "Technology & Software";
         private CurrencyType _formCurrency = CurrencyType.EUR;
         private decimal _formInvestedAmount = 1000m;
         private decimal _formCurrentValue = 1120m;
@@ -128,15 +130,24 @@ namespace InvestmentApp.ViewModels
 
         public List<string> AvailableSectors { get; } = new()
         {
-            "Technology",
-            "Semiconductors",
-            "Finance & Banking",
-            "Energy & Telecom",
-            "Healthcare & Biotech",
-            "Consumer & Retail",
-            "Industrial & Automotive",
-            "Global Diversified",
-            "Commodities & Precious Metals"
+            "Power & Utilities",
+            "Aerospace & Defence",
+            "Renewable & Clean Energy",
+            "Technology & Software",
+            "Semiconductors & AI",
+            "Finance, Banking & FinTech",
+            "Energy, Oil & Gas",
+            "Telecommunications",
+            "Healthcare, Pharma & Biotech",
+            "Automotive & EV",
+            "Industrial & Manufacturing",
+            "Consumer Goods & Retail",
+            "Infrastructure & Construction",
+            "Chemicals & Materials",
+            "Metals, Mining & Commodities",
+            "Transportation & Logistics",
+            "Real Estate & REITs",
+            "Global Diversified"
         };
 
         public List<string> AvailableStatuses { get; } = new()
@@ -180,6 +191,9 @@ namespace InvestmentApp.ViewModels
         public RelayCommand RefreshOnlineFxCommand { get; }
         public RelayCommand SimulateMarketQuotesCommand { get; }
         public RelayCommand ExportCsvCommand { get; }
+        public RelayCommand OpenDatabaseFileCommand { get; }
+        public RelayCommand ExportDatabaseFileCommand { get; }
+        public RelayCommand OpenDatabaseFolderCommand { get; }
         public RelayCommand ResetSampleDataCommand { get; }
 
         public MainViewModel(IDatabaseService dbService, IMarketDataService marketService)
@@ -218,6 +232,9 @@ namespace InvestmentApp.ViewModels
             RefreshOnlineFxCommand = new RelayCommand(async () => await RefreshLiveExchangeRatesAsync());
             SimulateMarketQuotesCommand = new RelayCommand(async () => await RefreshLiveMarketQuotesAsync());
             ExportCsvCommand = new RelayCommand(ExportPortfolioToCsv);
+            OpenDatabaseFileCommand = new RelayCommand(OpenExternalDatabaseFile);
+            ExportDatabaseFileCommand = new RelayCommand(ExportPortableDatabaseFile);
+            OpenDatabaseFolderCommand = new RelayCommand(OpenDatabaseFolderInExplorer);
             ResetSampleDataCommand = new RelayCommand(LoadSampleInvestments);
 
             InitializeData();
@@ -761,7 +778,9 @@ namespace InvestmentApp.ViewModels
         {
             if (string.IsNullOrWhiteSpace(FormCompanyName))
             {
-                MessageBox.Show("Please enter the Company / Asset Name.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedDialogWindow.ShowWarning(
+                    "Company / Asset Name Required",
+                    "Please enter the Company or Asset Name before saving to the database.");
                 return;
             }
 
@@ -774,7 +793,9 @@ namespace InvestmentApp.ViewModels
 
             if (FormInvestedAmount < 0)
             {
-                MessageBox.Show("Invested Amount cannot be negative.", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ThemedDialogWindow.ShowWarning(
+                    "Invalid Invested Amount",
+                    "Invested Amount cannot be negative. Please enter a valid positive amount.");
                 return;
             }
 
@@ -806,8 +827,8 @@ namespace InvestmentApp.ViewModels
             ReloadFromDatabase();
             ResetEntryForm();
             StatusMessage = wasNew
-                ? $"Added '{record.CompanyName} ({record.TickerCode})' [{record.Currency}] to local SQLite database."
-                : $"Updated '{record.CompanyName} ({record.TickerCode})' in local SQLite database.";
+                ? $"Added '{record.CompanyName} ({record.TickerCode})' [{record.Currency}] to database file."
+                : $"Updated '{record.CompanyName} ({record.TickerCode})' in database file.";
         }
 
         public void LoadRecordIntoForm(InvestmentRecord rec)
@@ -844,7 +865,7 @@ namespace InvestmentApp.ViewModels
             FormCompanyName = string.Empty;
             FormTickerCode = string.Empty;
             FormCategory = "Stock / Equity";
-            FormSector = "Technology";
+            FormSector = "Technology & Software";
             FormCurrency = BaseCurrency;
             FormInvestedAmount = 1000.00m;
             FormCurrentValue = 1100.00m;
@@ -865,15 +886,19 @@ namespace InvestmentApp.ViewModels
         private void DeleteInvestment(object? param)
         {
             var target = param as InvestmentRecord ?? SelectedInvestment;
-            if (target == null) return;
+            if (target == null)
+            {
+                ThemedDialogWindow.ShowWarning(
+                    "No Position Selected",
+                    "Please select an investment position in the table first before clicking Delete.");
+                return;
+            }
 
-            var confirm = MessageBox.Show(
-                $"Delete investment position '{target.CompanyName} ({target.TickerCode})' ({target.FormattedInvested}) from database?",
-                "Confirm Delete",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
+            bool confirmed = ThemedDialogWindow.ShowConfirmDelete(
+                $"Delete '{target.CompanyName} ({target.TickerCode})'?",
+                $"Are you sure you want to permanently remove this {target.Currency} position (Invested: {target.FormattedInvested} | Current Value: {target.FormattedCurrentValue}) from your database?");
 
-            if (confirm != MessageBoxResult.Yes) return;
+            if (!confirmed) return;
 
             _dbService.DeleteInvestment(target.Id);
             if (EditingId == target.Id)
@@ -881,6 +906,65 @@ namespace InvestmentApp.ViewModels
 
             ReloadFromDatabase();
             StatusMessage = $"Deleted '{target.CompanyName} ({target.TickerCode})' from database.";
+        }
+
+        private void OpenExternalDatabaseFile()
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = "InvestPro Portable Database (*.xml;*.ipdb)|*.xml;*.ipdb|All Files (*.*)|*.*",
+                Title = "Open Portable InvestPro Database File (From Another Machine)"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                _dbService.SwitchDatabaseFile(dialog.FileName);
+                OnPropertyChanged(nameof(DatabaseFilePath));
+                ReloadFromDatabase();
+                StatusMessage = $"Loaded portable database file: '{dialog.FileName}' ({AllInvestments.Count} records).";
+                ThemedDialogWindow.ShowInfo(
+                    "Database File Loaded",
+                    $"Successfully switched to database file:\n{dialog.FileName}\n\nLoaded {AllInvestments.Count} investment positions.");
+            }
+        }
+
+        private void ExportPortableDatabaseFile()
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = "InvestPro Portable Database (*.xml)|*.xml|InvestPro DB (*.ipdb)|*.ipdb",
+                FileName = $"InvestPro_Database_{DateTime.Now:yyyyMMdd}.xml",
+                Title = "Save Portable Database File (Copy to Another PC)"
+            };
+
+            if (dialog.ShowDialog() == true)
+            {
+                _dbService.ExportDatabaseCopy(dialog.FileName);
+                StatusMessage = $"Saved portable database copy to '{dialog.FileName}'.";
+                ThemedDialogWindow.ShowInfo(
+                    "Portable Database Saved",
+                    $"A standalone copy of your database has been saved to:\n{dialog.FileName}\n\nYou can copy this file to any other PC and open it using 'Open / Switch DB File'.");
+            }
+        }
+
+        private void OpenDatabaseFolderInExplorer()
+        {
+            try
+            {
+                if (File.Exists(DatabaseFilePath))
+                {
+                    Process.Start("explorer.exe", $"/select,\"{DatabaseFilePath}\"");
+                }
+                else
+                {
+                    string? folder = Path.GetDirectoryName(DatabaseFilePath);
+                    if (!string.IsNullOrWhiteSpace(folder) && Directory.Exists(folder))
+                        Process.Start("explorer.exe", folder);
+                }
+            }
+            catch
+            {
+            }
         }
 
         private void DuplicateInvestment(object? param)

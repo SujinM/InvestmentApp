@@ -287,24 +287,34 @@
                         <TextBlock Text="INVESTMENT DATABASE LEDGER"
                                    Foreground="{DynamicResource TextPrimaryBrush}"
                                    FontWeight="Bold" FontSize="14"/>
-                        <TextBlock Text="{Binding FilteredInvestments.Count, StringFormat='Showing {0} stored records in local SQLite database'}"
+                        <TextBlock Text="{Binding FilteredInvestments.Count, StringFormat='Showing {0} stored records in portable database file'}"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    FontSize="12" Margin="0,2,0,0"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">
-                        <Button Content="✎ Edit Selected"
+                        <Button Content="📂 Open DB File"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                ToolTip="Open an InvestPro database file copied from another machine"
+                                Command="{Binding OpenDatabaseFileCommand}"
+                                Margin="0,0,6,0"/>
+                        <Button Content="💾 Save DB Copy"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                ToolTip="Save a standalone copy of the database file to copy to another machine"
+                                Command="{Binding ExportDatabaseFileCommand}"
+                                Margin="0,0,6,0"/>
+                        <Button Content="✎ Edit"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{Binding EditInvestmentCommand}"
-                                Margin="0,0,8,0"/>
+                                Margin="0,0,6,0"/>
                         <Button Content="⧉ Duplicate"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{Binding DuplicateInvestmentCommand}"
-                                Margin="0,0,8,0"/>
+                                Margin="0,0,6,0"/>
                         <Button Content="🗑 Delete"
                                 Style="{StaticResource DangerButtonStyle}"
                                 Command="{Binding DeleteInvestmentCommand}"
-                                Margin="0,0,8,0"/>
-                        <Button Content="⬇ Export CSV"
+                                Margin="0,0,6,0"/>
+                        <Button Content="⬇ CSV"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{Binding ExportCsvCommand}"/>
                     </StackPanel>

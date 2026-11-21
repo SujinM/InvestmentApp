@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using InvestmentApp.Models;
@@ -9,23 +8,72 @@ using InvestmentApp.Models;
 namespace InvestmentApp.Services
 {
     /// <summary>
-    /// Local relational database service powered by 100% built-in .NET Framework 4.8.1 System.Data (DataSet/DataTable).
-    /// Requires zero unsigned third-party NuGet DLLs, ensuring full compatibility with Windows Smart App Control / WDAC.
+    /// Portable local relational database service powered by .NET Framework 4.8.1 System.Data (DataSet/DataTable).
+    /// Stores data in a standalone portable database file (Database\InvestPro_Database.xml) that can be copied
+    /// directly to another machine or opened/exported at runtime from the UI.
     /// </summary>
     public class SqliteDatabaseService : IDatabaseService
     {
         private readonly DataSet _dataSet;
         private readonly object _syncLock = new object();
-        public string DatabasePath { get; }
+        private readonly string _pointerFilePath;
+        public string DatabasePath { get; private set; }
 
         public SqliteDatabaseService()
         {
-            string appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            string folder = Path.Combine(appData, "InvestmentPortfolioPro");
-            Directory.CreateDirectory(folder);
-
-            DatabasePath = Path.Combine(folder, "investments_db.xml");
             _dataSet = new DataSet("InvestmentDatabase");
+
+            string appDataFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "InvestmentPortfolioPro");
+            Directory.CreateDirectory(appDataFolder);
+            _pointerFilePath = Path.Combine(appDataFolder, "active_db_path.txt");
+
+            DatabasePath = ResolveDefaultDatabasePath(appDataFolder);
+        }
+
+        private string ResolveDefaultDatabasePath(string appDataFolder)
+        {
+            // 1. Check if user previously selected a custom portable database file
+            if (File.Exists(_pointerFilePath))
+            {
+                try
+                {
+                    string savedPath = File.ReadAllText(_pointerFilePath).Trim();
+                    if (!string.IsNullOrWhiteSpace(savedPath) && File.Exists(savedPath))
+                    {
+                        return savedPath;
+                    }
+                }
+                catch
+                {
+                }
+            }
+
+            // 2. Default to a standalone "Database\InvestPro_Database.xml" folder right next to InvestmentApp.exe
+            // so the user can see and copy the separate DB file directly from the application folder.
+            try
+            {
+                string exeDir = AppDomain.CurrentDomain.BaseDirectory;
+                string localDbFolder = Path.Combine(exeDir, "Database");
+                Directory.CreateDirectory(localDbFolder);
+
+                string localDbFile = Path.Combine(localDbFolder, "InvestPro_Database.xml");
+
+                // Migrate existing data from AppData if localDbFile doesn't exist yet
+                string legacyAppDataDb = Path.Combine(appDataFolder, "investments_db.xml");
+                if (!File.Exists(localDbFile) && File.Exists(legacyAppDataDb))
+                {
+                    File.Copy(legacyAppDataDb, localDbFile, overwrite: true);
+                }
+
+                return localDbFile;
+            }
+            catch
+            {
+                // Fallback to AppData if installed in a write-protected directory
+                return Path.Combine(appDataFolder, "InvestPro_Database.xml");
+            }
         }
 
         public void Initialize()
@@ -70,12 +118,15 @@ namespace InvestmentApp.Services
                 _dataSet.Tables.Add(invTable);
                 _dataSet.Tables.Add(settingsTable);
 
+                string? dir = Path.GetDirectoryName(DatabasePath);
+                if (!string.IsNullOrWhiteSpace(dir))
+                    Directory.CreateDirectory(dir);
+
                 if (File.Exists(DatabasePath))
                 {
                     try
                     {
                         _dataSet.ReadXml(DatabasePath, XmlReadMode.IgnoreSchema);
-                        // Ensure AutoIncrement seed is above max existing ID
                         if (invTable.Rows.Count > 0)
                         {
                             int maxId = 0;
@@ -89,7 +140,6 @@ namespace InvestmentApp.Services
                     }
                     catch
                     {
-                        // If corrupted file, start fresh and save
                         PersistToDisk();
                     }
                 }
@@ -100,8 +150,49 @@ namespace InvestmentApp.Services
             }
         }
 
+        public void SwitchDatabaseFile(string newFilePath)
+        {
+            if (string.IsNullOrWhiteSpace(newFilePath))
+                return;
+
+            lock (_syncLock)
+            {
+                DatabasePath = newFilePath;
+                try
+                {
+                    File.WriteAllText(_pointerFilePath, newFilePath);
+                }
+                catch
+                {
+                }
+
+                Initialize();
+                SeedSampleDataIfEmpty();
+            }
+        }
+
+        public void ExportDatabaseCopy(string destinationPath)
+        {
+            if (string.IsNullOrWhiteSpace(destinationPath))
+                return;
+
+            lock (_syncLock)
+            {
+                PersistToDisk();
+                string? dir = Path.GetDirectoryName(destinationPath);
+                if (!string.IsNullOrWhiteSpace(dir))
+                    Directory.CreateDirectory(dir);
+
+                File.Copy(DatabasePath, destinationPath, overwrite: true);
+            }
+        }
+
         private void PersistToDisk()
         {
+            string? dir = Path.GetDirectoryName(DatabasePath);
+            if (!string.IsNullOrWhiteSpace(dir))
+                Directory.CreateDirectory(dir);
+
             string tempFile = DatabasePath + ".tmp";
             _dataSet.WriteXml(tempFile, XmlWriteMode.WriteSchema);
             if (File.Exists(DatabasePath))
@@ -125,7 +216,7 @@ namespace InvestmentApp.Services
                         CompanyName = Convert.ToString(row["CompanyName"]) ?? string.Empty,
                         TickerCode = Convert.ToString(row["TickerCode"]) ?? string.Empty,
                         Category = Convert.ToString(row["Category"]) ?? "Stock / Equity",
-                        Sector = Convert.ToString(row["Sector"]) ?? "Technology",
+                        Sector = Convert.ToString(row["Sector"]) ?? "Technology & Software",
                         Currency = Enum.TryParse<CurrencyType>(Convert.ToString(row["Currency"]), true, out var curr)
                             ? curr
                             : CurrencyType.EUR,
@@ -260,10 +351,28 @@ namespace InvestmentApp.Services
             {
                 new InvestmentRecord
                 {
+                    CompanyName = "Rheinmetall AG",
+                    TickerCode = "RHM.DE",
+                    Category = "Stock / Equity",
+                    Sector = "Aerospace & Defence",
+                    Currency = CurrencyType.EUR,
+                    InvestedAmount = 5200.00m,
+                    CurrentValue = 6968.00m,
+                    Units = 10m,
+                    DividendReceived = 85.00m,
+                    TargetProfitPercentage = 45m,
+                    StopLossPercentage = -10m,
+                    BrokerPlatform = "Trade Republic",
+                    InvestmentDate = DateTime.Today.AddMonths(-9),
+                    Status = "Active",
+                    Notes = "European defence & aerospace systems leader."
+                },
+                new InvestmentRecord
+                {
                     CompanyName = "SAP SE",
                     TickerCode = "SAP.DE",
                     Category = "Stock / Equity",
-                    Sector = "Technology",
+                    Sector = "Technology & Software",
                     Currency = CurrencyType.EUR,
                     InvestedAmount = 5400.00m,
                     CurrentValue = 6858.00m,
@@ -281,7 +390,7 @@ namespace InvestmentApp.Services
                     CompanyName = "ASML Holding N.V.",
                     TickerCode = "ASML.AS",
                     Category = "Stock / Equity",
-                    Sector = "Semiconductors",
+                    Sector = "Semiconductors & AI",
                     Currency = CurrencyType.EUR,
                     InvestedAmount = 4200.00m,
                     CurrentValue = 4914.00m,
@@ -289,7 +398,7 @@ namespace InvestmentApp.Services
                     DividendReceived = 45.00m,
                     TargetProfitPercentage = 30m,
                     StopLossPercentage = -12m,
-                    BrokerPlatform = "DEGIRO",
+                    BrokerPlatform = "Trade Republic",
                     InvestmentDate = DateTime.Today.AddMonths(-6),
                     Status = "Active",
                     Notes = "EUV lithography monopoly long-term compounder."
@@ -299,7 +408,7 @@ namespace InvestmentApp.Services
                     CompanyName = "NVIDIA Corporation",
                     TickerCode = "NVDA",
                     Category = "Stock / Equity",
-                    Sector = "Technology",
+                    Sector = "Semiconductors & AI",
                     Currency = CurrencyType.USD,
                     InvestedAmount = 6000.00m,
                     CurrentValue = 8640.00m,
@@ -314,46 +423,64 @@ namespace InvestmentApp.Services
                 },
                 new InvestmentRecord
                 {
-                    CompanyName = "Apple Inc.",
-                    TickerCode = "AAPL",
+                    CompanyName = "Lockheed Martin Corp.",
+                    TickerCode = "LMT",
                     Category = "Stock / Equity",
-                    Sector = "Technology",
+                    Sector = "Aerospace & Defence",
                     Currency = CurrencyType.USD,
                     InvestedAmount = 4500.00m,
-                    CurrentValue = 4275.00m,
-                    Units = 20m,
-                    DividendReceived = 38.00m,
+                    CurrentValue = 5130.00m,
+                    Units = 10m,
+                    DividendReceived = 126.00m,
                     TargetProfitPercentage = 25m,
                     StopLossPercentage = -10m,
                     BrokerPlatform = "eToro",
-                    InvestmentDate = DateTime.Today.AddMonths(-3),
+                    InvestmentDate = DateTime.Today.AddMonths(-5),
                     Status = "Active",
-                    Notes = "Consumer hardware ecosystem; temporary dip."
+                    Notes = "Global aerospace, defence & space systems contractor."
                 },
                 new InvestmentRecord
                 {
-                    CompanyName = "Reliance Industries Ltd",
-                    TickerCode = "RELIANCE.NS",
+                    CompanyName = "Tata Power Company Ltd",
+                    TickerCode = "TATAPOWER.NS",
                     Category = "Stock / Equity",
-                    Sector = "Energy & Telecom",
+                    Sector = "Power & Utilities",
                     Currency = CurrencyType.INR,
-                    InvestedAmount = 250000.00m,
-                    CurrentValue = 296250.00m,
-                    Units = 100m,
-                    DividendReceived = 1800.00m,
-                    TargetProfitPercentage = 30m,
+                    InvestedAmount = 220000.00m,
+                    CurrentValue = 268400.00m,
+                    Units = 550m,
+                    DividendReceived = 2100.00m,
+                    TargetProfitPercentage = 35m,
                     StopLossPercentage = -8m,
                     BrokerPlatform = "Upstox",
                     InvestmentDate = DateTime.Today.AddMonths(-9),
                     Status = "Active",
-                    Notes = "Diversified Indian conglomerate (Jio + Retail + New Energy)."
+                    Notes = "Integrated power generation, EV charging & solar grid leader."
+                },
+                new InvestmentRecord
+                {
+                    CompanyName = "Hindustan Aeronautics Ltd",
+                    TickerCode = "HAL.NS",
+                    Category = "Stock / Equity",
+                    Sector = "Aerospace & Defence",
+                    Currency = CurrencyType.INR,
+                    InvestedAmount = 190000.00m,
+                    CurrentValue = 237500.00m,
+                    Units = 50m,
+                    DividendReceived = 1750.00m,
+                    TargetProfitPercentage = 40m,
+                    StopLossPercentage = -10m,
+                    BrokerPlatform = "Upstox",
+                    InvestmentDate = DateTime.Today.AddMonths(-7),
+                    Status = "Active",
+                    Notes = "Indian aerospace & defence aviation manufacturing compounder."
                 },
                 new InvestmentRecord
                 {
                     CompanyName = "Tata Consultancy Services",
                     TickerCode = "TCS.NS",
                     Category = "Stock / Equity",
-                    Sector = "Technology",
+                    Sector = "Technology & Software",
                     Currency = CurrencyType.INR,
                     InvestedAmount = 180000.00m,
                     CurrentValue = 169200.00m,
@@ -365,24 +492,6 @@ namespace InvestmentApp.Services
                     InvestmentDate = DateTime.Today.AddMonths(-4),
                     Status = "Active",
                     Notes = "IT services dividend compounder; accumulating on pullback."
-                },
-                new InvestmentRecord
-                {
-                    CompanyName = "Vanguard FTSE All-World UCITS ETF",
-                    TickerCode = "VWCE.DE",
-                    Category = "ETF / Index",
-                    Sector = "Global Diversified",
-                    Currency = CurrencyType.EUR,
-                    InvestedAmount = 8000.00m,
-                    CurrentValue = 9160.00m,
-                    Units = 75m,
-                    DividendReceived = 0m,
-                    TargetProfitPercentage = 100m,
-                    StopLossPercentage = -20m,
-                    BrokerPlatform = "Trade Republic",
-                    InvestmentDate = DateTime.Today.AddMonths(-12),
-                    Status = "Active",
-                    Notes = "Accumulating core global equity index ETF."
                 }
             };
 

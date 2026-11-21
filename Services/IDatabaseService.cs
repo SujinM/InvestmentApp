@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using InvestmentApp.Models;
 
 namespace InvestmentApp.Services
@@ -6,6 +7,8 @@ namespace InvestmentApp.Services
     {
         string DatabasePath { get; }
         void Initialize();
+        void SwitchDatabaseFile(string newFilePath);
+        void ExportDatabaseCopy(string destinationPath);
         List<InvestmentRecord> GetAllInvestments();
         int SaveInvestment(InvestmentRecord record);
         void DeleteInvestment(int id);

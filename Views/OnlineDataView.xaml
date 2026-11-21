@@ -102,16 +102,24 @@
                         </Border>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <Button Content="⚡ Refresh / Simulate Live Market Quotes Now"
+                            <Button Content="⚡ Refresh Live Quotes"
                                     Style="{StaticResource PrimaryButtonStyle}"
                                     Command="{Binding SimulateMarketQuotesCommand}"
-                                    Margin="0,0,10,0"/>
-                            <Button Content="⬇ Backup Database to CSV"
+                                    Margin="0,0,8,0"/>
+                            <Button Content="📂 Open DB File..."
                                     Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{Binding ExportCsvCommand}"/>
+                                    Command="{Binding OpenDatabaseFileCommand}"
+                                    Margin="0,0,8,0"/>
+                            <Button Content="💾 Save Portable DB..."
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding ExportDatabaseFileCommand}"
+                                    Margin="0,0,8,0"/>
+                            <Button Content="📁 Open Folder"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{Binding OpenDatabaseFolderCommand}"/>
                         </StackPanel>
 
-                        <TextBlock Text="LOCAL SQLITE DATABASE LOCATION:"
+                        <TextBlock Text="ACTIVE PORTABLE DATABASE FILE (COPYABLE TO ANY OTHER PC):"
                                    Foreground="{DynamicResource TextSecondaryBrush}"
                                    FontSize="10.5" FontWeight="Bold" Margin="0,4,0,3"/>
                         <TextBox Text="{Binding DatabaseFilePath, Mode=OneWay}"
